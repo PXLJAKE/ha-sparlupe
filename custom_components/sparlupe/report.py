@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import tzinfo
 import math
 from typing import Any
@@ -45,6 +45,8 @@ class Inputs:
     battery_kwh: float
     devices: list[dict[str, Any]]
     series: dict[str, Series]
+    gaps: dict[str, dict[int, tuple[int, float]]] = field(default_factory=dict)
+    """Per meter: first hour after a gap, last hour before it, watt-hours."""
 
 
 def _number(value: float | None, digits: int = 1) -> float | None:
@@ -112,6 +114,18 @@ def _device_series(device: dict[str, Any], data: Inputs, hours: int) -> Series:
         for i in range(max(0, first), min(hours, last)):
             if not math.isnan(values[i]):
                 result[i] = max(0.0, values[i])
+        for after, (before, energy) in data.gaps.get(source["statistic_id"], {}).items():
+            begin, stop = before - data.first_hour, after - data.first_hour
+            if begin < max(0, first) or stop >= min(hours, last):
+                continue
+            # Many appliances only report while they run. The meter reading still
+            # tells how much they used, so the silence counts as switched off.
+            # A device that always runs used the energy evenly.
+            always = device["kind"] != KIND_SOMETIMES
+            for i in range(begin + 1, stop + 1):
+                result[i] = energy / (stop - begin) if always else 0.0
+            if not always:
+                result[stop] = energy
     return result
 
 

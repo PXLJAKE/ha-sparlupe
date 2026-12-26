@@ -50,14 +50,20 @@ def add_power(hass: HomeAssistant, entity_id: str, watts: Callable[[Any], float]
     )
 
 
-def add_energy(hass: HomeAssistant, entity_id: str, watts: Callable[[Any], float]) -> None:
-    """Write hourly readings of an energy meter."""
+def add_energy(
+    hass: HomeAssistant,
+    entity_id: str,
+    watts: Callable[[Any], float],
+    only: Callable[[Any], bool] = lambda _: True,
+) -> None:
+    """Write hourly readings of an energy meter, optionally only for some hours."""
     end = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
     total = 0.0
     rows = []
     for start in (end - timedelta(hours=h) for h in range(DAYS * 24, 0, -1)):
         total += watts(start) / 1000
-        rows.append({"start": start, "state": total, "sum": total})
+        if only(start):
+            rows.append({"start": start, "state": total, "sum": total})
     async_import_statistics(
         hass,
         {

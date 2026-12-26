@@ -15,7 +15,11 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
+from custom_components.sparlupe.history import History
+from custom_components.sparlupe.report import Inputs, _device_series
 from custom_components.sparlupe.store import guess_kind
+
+from .conftest import add_energy, async_wait_recording_done
 
 
 def device(entry: MockConfigEntry, name: str) -> dict[str, Any]:
@@ -207,3 +211,42 @@ def test_guess_kind() -> None:
     assert guess_kind("Kühlschrank oben") == "cooling"
     assert guess_kind("Server + Netzwerk") == "always"
     assert guess_kind("Waschmaschine") == "sometimes"
+
+
+async def test_meter_that_is_silent_when_off(hass: HomeAssistant) -> None:
+    """One reading of 0.8 kWh every two days must not become 0.8 kWh every hour."""
+
+    def running(start: Any) -> bool:
+        return int(start.timestamp()) // 3600 % 48 < 2
+
+    add_energy(hass, "sensor.washer", lambda s: 400 if running(s) else 0, only=running)
+    await async_wait_recording_done(hass)
+    history = History(hass)
+    now = dt_util.utcnow()
+    for later in (0, 1):  # Read in full, then only the newest hours.
+        await history.async_update(now + timedelta(hours=later), ["sensor.washer"])
+        data = Inputs(
+            first_hour=history.first_hour,
+            tz=dt_util.UTC,
+            latitude=50,
+            price=0.3,
+            feed_in=0,
+            kwp=0,
+            home=None,
+            grid_in=[],
+            grid_out=[],
+            solar=[],
+            battery_in=[],
+            battery_out=[],
+            battery_kwh=0,
+            devices=[],
+            series={"sensor.washer": history.series("sensor.washer")},
+            gaps=history.gaps,
+        )
+        source = {"statistic_id": "sensor.washer", "start": None, "end": None}
+        for kind in ("sometimes", "always"):
+            values = _device_series({"kind": kind, "sources": [source]}, data, 8760)
+            measured = [v for v in values if v == v]
+            assert len(measured) >= 17 * 24
+            assert sum(measured) / len(measured) == pytest.approx(800 / 48, rel=0.1)
+            assert (sorted(measured)[len(measured) // 2] == 0) == (kind == "sometimes")
