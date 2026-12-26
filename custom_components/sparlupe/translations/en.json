@@ -1,0 +1,140 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Sparlupe",
+        "description": "Sparlupe shows which devices draw power around the clock and when a more efficient one pays off. Grid, solar and battery come from your Energy dashboard. Only the prices are missing.",
+        "data": {
+          "price": "Electricity price",
+          "feed_in": "Feed-in rate",
+          "pv_kwp": "Size of the solar system",
+          "import_devices": "Take over the devices of the Energy dashboard"
+        },
+        "data_description": {
+          "price": "What you pay for one kWh from the grid. 34 cents are 0.34. With a dynamic tariff use your average.",
+          "feed_in": "What you get for one kWh fed into the grid. Enter 0 if you get nothing.",
+          "pv_kwp": "Only matters while your system has been in Home Assistant for less than a year. Missing months are estimated with it. Leave empty if you do not know.",
+          "import_devices": "You can rename, delete and add devices afterwards."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Sparlupe is already set up.",
+      "no_energy_dashboard": "The Energy dashboard has no electricity meter yet. Add it under Settings > Dashboards > Energy and start the setup again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change prices",
+        "data": {
+          "price": "Electricity price",
+          "feed_in": "Feed-in rate",
+          "pv_kwp": "Size of the solar system"
+        },
+        "data_description": {
+          "price": "What you pay for one kWh from the grid. 34 cents are 0.34. With a dynamic tariff use your average.",
+          "feed_in": "What you get for one kWh fed into the grid. Enter 0 if you get nothing.",
+          "pv_kwp": "Only matters while your system has been in Home Assistant for less than a year. Missing months are estimated with it. Leave empty if you do not know."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "base_load": {
+        "name": "Base load"
+      },
+      "base_load_unknown": {
+        "name": "Base load unknown"
+      },
+      "base_load_known": {
+        "name": "Base load known"
+      },
+      "base_load_cost": {
+        "name": "Base load cost per year"
+      },
+      "saved_kwh_value": {
+        "name": "Value of a saved kWh"
+      }
+    }
+  },
+  "services": {
+    "set_device": {
+      "name": "Add or change a device",
+      "description": "Adds a device. If the name already exists, that device is changed.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name of the device."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "How the device runs. Guessed from the name if left out."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor for power or energy."
+        },
+        "since": {
+          "name": "Measured since",
+          "description": "Since when the device is connected to this sensor. Empty: always."
+        },
+        "until": {
+          "name": "Measured until",
+          "description": "Empty: still connected."
+        },
+        "kwh_year": {
+          "name": "kWh per year",
+          "description": "Only without a sensor: consumption from the energy label."
+        }
+      }
+    },
+    "set_alternative": {
+      "name": "Add a replacement to compare",
+      "description": "Adds a possible replacement for a device.",
+      "fields": {
+        "device": {
+          "name": "Current device",
+          "description": "Name of the device to be replaced."
+        },
+        "name": {
+          "name": "New device",
+          "description": "Name of the new device."
+        },
+        "kwh_year": {
+          "name": "kWh per year",
+          "description": "Consumption from the energy label."
+        },
+        "price": {
+          "name": "Price",
+          "description": "What the new device costs."
+        },
+        "extra": {
+          "name": "Extra for everyday use",
+          "description": "16 % by default for refrigerators."
+        }
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "cooling": "Fridge or freezer",
+        "always": "Always on",
+        "sometimes": "Runs sometimes"
+      }
+    }
+  },
+  "exceptions": {
+    "not_set_up": {
+      "message": "Sparlupe is not set up."
+    },
+    "unknown_device": {
+      "message": "There is no device {device} in Sparlupe."
+    },
+    "invalid_device": {
+      "message": "The device could not be saved: {reason}"
+    }
+  }
+}

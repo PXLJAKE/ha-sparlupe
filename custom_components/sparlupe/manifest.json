@@ -1,0 +1,14 @@
+{
+  "domain": "sparlupe",
+  "name": "Sparlupe",
+  "codeowners": ["@PXLJAKE"],
+  "config_flow": true,
+  "dependencies": ["energy", "frontend", "http", "panel_custom", "recorder", "websocket_api"],
+  "documentation": "https://github.com/PXLJAKE/ha-sparlupe",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/PXLJAKE/ha-sparlupe/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0-beta.1"
+}

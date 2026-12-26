@@ -1,0 +1,63 @@
+set_device:
+  fields:
+    name:
+      required: true
+      example: Kühlschrank Küche
+      selector:
+        text:
+    kind:
+      selector:
+        select:
+          translation_key: kind
+          options:
+            - cooling
+            - always
+            - sometimes
+    sensor:
+      selector:
+        statistic:
+    since:
+      selector:
+        datetime:
+    until:
+      selector:
+        datetime:
+    kwh_year:
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: kWh
+          mode: box
+set_alternative:
+  fields:
+    device:
+      required: true
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    kwh_year:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: kWh
+          mode: box
+    price:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    extra:
+      selector:
+        number:
+          min: -90
+          max: 300
+          unit_of_measurement: "%"
+          mode: box
