@@ -31,6 +31,20 @@ class SparlupeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN)
         self.store = store
         self.history = History(hass)
+        self.used_settings: dict[str, Any] = {}
+        """Prices of the current report."""
+
+    @property
+    def settings(self) -> dict[str, Any]:
+        """Prices from the setup, replaced by later changes."""
+        return {**self.config_entry.data, **self.config_entry.options}
+
+    async def async_change_settings(self, changes: dict[str, Any]) -> None:
+        """Save new prices and calculate the report again."""
+        options = {**self.config_entry.options, **changes}
+        self.used_settings = {**self.config_entry.data, **options}
+        self.hass.config_entries.async_update_entry(self.config_entry, options=options)
+        await self.async_refresh()
 
     async def _async_update_data(self) -> dict[str, Any]:
         sources = await async_energy_sources(self.hass)
@@ -42,7 +56,7 @@ class SparlupeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             wanted.add(sources.home_power)
         await self.history.async_update(dt_util.utcnow(), wanted)
 
-        settings = {**self.config_entry.data, **self.config_entry.options}
+        settings = self.used_settings = self.settings
         series = self.history.series
         home = sources.home_power or sources.home_energy
         inputs = Inputs(

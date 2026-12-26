@@ -68,5 +68,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: SparlupeConfigEntry) ->
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: SparlupeConfigEntry) -> None:
-    """Apply changed settings by reloading."""
-    await hass.config_entries.async_reload(entry.entry_id)
+    """Calculate again with changed prices, unless the page did so already."""
+    if entry.runtime_data.used_settings != entry.runtime_data.settings:
+        await entry.runtime_data.async_refresh()

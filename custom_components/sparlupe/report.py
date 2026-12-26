@@ -211,6 +211,7 @@ def build_report(data: Inputs) -> dict[str, Any]:
         "value": None,
         "price": data.price,
         "feed_in": data.feed_in,
+        "pv_kwp": data.kwp or None,
         "has_solar": bool(data.solar),
     }
     if base:

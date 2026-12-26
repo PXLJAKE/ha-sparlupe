@@ -250,3 +250,29 @@ async def test_meter_that_is_silent_when_off(hass: HomeAssistant) -> None:
             assert len(measured) >= 17 * 24
             assert sum(measured) / len(measured) == pytest.approx(800 / 48, rel=0.1)
             assert (sorted(measured)[len(measured) // 2] == 0) == (kind == "sometimes")
+
+
+async def test_change_prices_on_the_page(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_ws_client: WebSocketGenerator
+) -> None:
+    client = await hass_ws_client(hass)
+    coordinator = entry.runtime_data
+    await client.send_json_auto_id(
+        {"type": "sparlupe/save_prices", "price": 0.5, "feed_in": 0.1, "pv_kwp": None}
+    )
+    answer = await client.receive_json()
+    assert answer["success"]
+    assert answer["result"]["price"] == 0.5
+    assert answer["result"]["feed_in"] == 0.1
+    assert answer["result"]["pv_kwp"] is None
+    assert max(v for v in answer["result"]["value"]["months"] if v) <= 0.51
+    assert entry.options["price"] == 0.5
+    # The page keeps working with the same data, nothing is reloaded.
+    assert entry.runtime_data is coordinator
+
+    await client.send_json_auto_id({"type": "sparlupe/save_prices", "price": 0})
+    assert not (await client.receive_json())["success"]
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "price": 0.25})
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["price"] == 0.25

@@ -9,14 +9,14 @@ from homeassistant.components.recorder.statistics import async_list_statistic_id
 from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
-from .const import DOMAIN
+from .const import CONF_FEED_IN, CONF_PRICE, CONF_PV_KWP, DOMAIN
 from .services import get_coordinator
 
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register the commands."""
-    for command in (ws_report, ws_sensors, ws_save_device, ws_delete_device):
+    for command in (ws_report, ws_sensors, ws_save_device, ws_delete_device, ws_save_prices):
         websocket_api.async_register_command(hass, command)
 
 
@@ -106,4 +106,30 @@ async def ws_delete_device(
         return
     await coordinator.store.async_delete_device(msg["device_id"])
     await coordinator.async_refresh()
+    _send_report(hass, connection, msg["id"])
+
+
+_AMOUNT = vol.All(vol.Coerce(float), vol.Range(min=0, max=1000))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_prices",
+        vol.Required(CONF_PRICE): vol.All(_AMOUNT, vol.Range(min=0, min_included=False)),
+        vol.Optional(CONF_FEED_IN): _AMOUNT,
+        vol.Optional(CONF_PV_KWP): vol.Any(None, _AMOUNT),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_save_prices(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Change the prices and send the new report."""
+    if (coordinator := get_coordinator(hass)) is None:
+        connection.send_error(msg["id"], "not_set_up", "Sparlupe is not set up")
+        return
+    await coordinator.async_change_settings(
+        {key: msg[key] for key in (CONF_PRICE, CONF_FEED_IN, CONF_PV_KWP) if key in msg}
+    )
     _send_report(hass, connection, msg["id"])
