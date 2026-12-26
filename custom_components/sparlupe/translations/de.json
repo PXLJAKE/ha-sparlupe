@@ -1,0 +1,140 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sparlupe einrichten",
+        "description": "Sparlupe zeigt, welche Geräte bei dir rund um die Uhr Strom ziehen und ab wann sich ein sparsameres Gerät bezahlt macht. Netz, PV und Akku kommen aus deinem Energie-Dashboard. Es fehlen nur noch die Preise.",
+        "data": {
+          "price": "Strompreis",
+          "feed_in": "Einspeisevergütung",
+          "pv_kwp": "Größe der PV-Anlage",
+          "import_devices": "Geräte aus dem Energie-Dashboard übernehmen"
+        },
+        "data_description": {
+          "price": "Was du für eine kWh aus dem Netz bezahlst. 34 Cent sind 0,34. Bei einem dynamischen Tarif nimm deinen Durchschnitt.",
+          "feed_in": "Was du für eine eingespeiste kWh bekommst. Ohne Vergütung 0 eintragen.",
+          "pv_kwp": "Nur wichtig, solange deine Anlage noch kein volles Jahr in Home Assistant ist. Fehlende Monate werden damit geschätzt. Leer lassen, wenn du es nicht weißt.",
+          "import_devices": "Du kannst sie danach umbenennen, löschen und neue anlegen."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Sparlupe ist schon eingerichtet.",
+      "no_energy_dashboard": "Im Energie-Dashboard fehlt noch der Stromzähler. Trage ihn unter Einstellungen > Dashboards > Energie ein und starte die Einrichtung dann noch einmal."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Preise ändern",
+        "data": {
+          "price": "Strompreis",
+          "feed_in": "Einspeisevergütung",
+          "pv_kwp": "Größe der PV-Anlage"
+        },
+        "data_description": {
+          "price": "Was du für eine kWh aus dem Netz bezahlst. 34 Cent sind 0,34. Bei einem dynamischen Tarif nimm deinen Durchschnitt.",
+          "feed_in": "Was du für eine eingespeiste kWh bekommst. Ohne Vergütung 0 eintragen.",
+          "pv_kwp": "Nur wichtig, solange deine Anlage noch kein volles Jahr in Home Assistant ist. Fehlende Monate werden damit geschätzt. Leer lassen, wenn du es nicht weißt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "base_load": {
+        "name": "Grundlast"
+      },
+      "base_load_unknown": {
+        "name": "Grundlast unbekannt"
+      },
+      "base_load_known": {
+        "name": "Grundlast bekannt"
+      },
+      "base_load_cost": {
+        "name": "Grundlast Kosten im Jahr"
+      },
+      "saved_kwh_value": {
+        "name": "Wert einer gesparten kWh"
+      }
+    }
+  },
+  "services": {
+    "set_device": {
+      "name": "Gerät anlegen oder ändern",
+      "description": "Legt ein Gerät an. Gibt es den Namen schon, wird das Gerät geändert.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name des Geräts."
+        },
+        "kind": {
+          "name": "Art",
+          "description": "Wie das Gerät läuft. Ohne Angabe wird es am Namen erraten."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor für Leistung oder Verbrauch."
+        },
+        "since": {
+          "name": "Gemessen seit",
+          "description": "Seit wann das Gerät an diesem Sensor hängt. Leer: schon immer."
+        },
+        "until": {
+          "name": "Gemessen bis",
+          "description": "Leer: hängt noch daran."
+        },
+        "kwh_year": {
+          "name": "kWh im Jahr",
+          "description": "Nur ohne Sensor: Verbrauch laut Typenschild oder Energielabel."
+        }
+      }
+    },
+    "set_alternative": {
+      "name": "Neues Gerät zum Vergleich anlegen",
+      "description": "Trägt ein mögliches Austauschgerät ein.",
+      "fields": {
+        "device": {
+          "name": "Bisheriges Gerät",
+          "description": "Name des Geräts, das ersetzt werden soll."
+        },
+        "name": {
+          "name": "Neues Gerät",
+          "description": "Name des neuen Geräts."
+        },
+        "kwh_year": {
+          "name": "kWh im Jahr",
+          "description": "Verbrauch laut Energielabel."
+        },
+        "price": {
+          "name": "Kaufpreis",
+          "description": "Was das neue Gerät kostet."
+        },
+        "extra": {
+          "name": "Zuschlag für den Alltag",
+          "description": "Bei Kühlgeräten sind 16 % voreingestellt."
+        }
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "cooling": "Kühlschrank oder Gefriertruhe",
+        "always": "Läuft immer",
+        "sometimes": "Läuft nur manchmal"
+      }
+    }
+  },
+  "exceptions": {
+    "not_set_up": {
+      "message": "Sparlupe ist nicht eingerichtet."
+    },
+    "unknown_device": {
+      "message": "Das Gerät {device} gibt es in Sparlupe nicht."
+    },
+    "invalid_device": {
+      "message": "Das Gerät konnte nicht gespeichert werden: {reason}"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.14.6
+home-assistant-frontend==20260930.5
+habluetooth==7.1.2
