@@ -61,5 +61,6 @@ class SparlupeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             battery_kwh=sources.battery_kwh,
             devices=[dict(d) for d in self.store.devices],
             series={s: series(s) for s in used},
+            gaps={s: self.history.gaps.get(s, {}) for s in used},
         )
         return await self.hass.async_add_executor_job(build_report, inputs)
