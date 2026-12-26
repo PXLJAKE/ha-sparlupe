@@ -29,6 +29,18 @@ const TEXT = {
     valueIntro: (unit) => `${unit} für ein Gerät, das immer läuft.`,
     valueFeed: (v) => ` An sonnigen Tagen ist es weniger, weil du den Strom sonst für ${v} eingespeist hättest.`,
     valueEstimate: (d) => `Von deiner PV gibt es erst ${d} Tage mit Messwerten. Die übrigen Monate sind geschätzt und werden nach und nach ersetzt.`,
+    pricesTitle: "Deine Preise",
+    tariff: "Strompreis",
+    feedIn: "Einspeisung",
+    solarSize: "PV-Anlage",
+    change: "Ändern",
+    tariffIn: (u) => `Strompreis in ${u} je kWh`,
+    feedInIn: (u) => `Einspeisevergütung in ${u} je kWh`,
+    solarSizeIn: "Größe der PV-Anlage in kWp",
+    solarSizeHint: "Leer lassen, wenn du sie nicht kennst. Dann schätzt Sparlupe sie aus deinen Messwerten.",
+    averageValue: (v) => `Im Jahresdurchschnitt ist eine gesparte kWh bei dir ${v} wert.`,
+    whyTitle: (v) => `Warum ${v} und nicht der volle Strompreis?`,
+    why: (price, feed, v) => `Ohne Sonne kaufst du den Strom für ${price}. So viel spart dann jede kWh. Kommt dein Strom gerade aus PV oder Akku, wird der gesparte Strom am Ende eingespeist und bringt dir nur ${feed}. Über alle Stunden des Jahres ergibt das für dieses Gerät ${v}.`,
     how: "So wird gerechnet",
     howBase: (a, b, n) => `Sparlupe sucht die vier ruhigsten Stunden deines Tages (bei dir ${a} bis ${b} Uhr) und nimmt dort den Durchschnitt. Angezeigt wird der mittlere Wert der letzten 14 Nächte, insgesamt sind ${n} Nächte gemessen. So zählen auch die Pausen von Kühlschränken richtig mit. Geräte, die nur manchmal laufen, werden vorher abgezogen.`,
     howValue: "Sparlupe spielt ein Jahr Stunde für Stunde zweimal durch: einmal so, wie es ist, und einmal mit weniger Verbrauch. Zuerst wird Sonnenstrom genutzt, dann der Akku, dann das Netz. Der Unterschied auf der Stromrechnung ist der Wert der gesparten kWh.",
@@ -121,6 +133,7 @@ const TEXT = {
       source: "Wähle einen Sensor oder trage die kWh im Jahr ein.",
       range: "„Bis“ muss nach „seit“ liegen.",
       numbers: "Trage Name, Verbrauch und Preis ein.",
+      tariff: "Trage deinen Strompreis ein.",
     },
     menu: "Menü",
   },
@@ -147,6 +160,18 @@ const TEXT = {
     valueIntro: (unit) => `${unit} for a device that always runs.`,
     valueFeed: (v) => ` It is less on sunny days, because you would have sold that electricity for ${v}.`,
     valueEstimate: (d) => `There are only ${d} days of measurements from your solar system. The other months are estimated and get replaced over time.`,
+    pricesTitle: "Your prices",
+    tariff: "Electricity",
+    feedIn: "Feed-in",
+    solarSize: "Solar system",
+    change: "Change",
+    tariffIn: (u) => `Electricity price in ${u} per kWh`,
+    feedInIn: (u) => `Feed-in rate in ${u} per kWh`,
+    solarSizeIn: "Size of the solar system in kWp",
+    solarSizeHint: "Leave empty if you do not know it. Sparlupe then estimates it from your measurements.",
+    averageValue: (v) => `On average over the year a saved kWh is worth ${v} to you.`,
+    whyTitle: (v) => `Why ${v} and not the full electricity price?`,
+    why: (price, feed, v) => `Without sun you buy electricity for ${price}, so that is what each kWh saves. When your electricity comes from the solar system or the battery, the saved electricity ends up being sold and only earns you ${feed}. Over all hours of the year this comes to ${v} for this device.`,
     how: "How this is calculated",
     howBase: (a, b, n) => `Sparlupe looks for the four quietest hours of your day (${a}:00 to ${b}:00 for you) and takes their average. The page shows the median of the last 14 nights, ${n} nights are measured in total. This way the breaks of refrigerators count correctly. Devices that only run sometimes are taken out first.`,
     howValue: "Sparlupe plays a year hour by hour twice: once as it is and once with less consumption. Solar power is used first, then the battery, then the grid. The difference on the electricity bill is the value of the saved kWh.",
@@ -239,6 +264,7 @@ const TEXT = {
       source: "Choose a sensor or enter the kWh per year.",
       range: "“Until” has to be after “since”.",
       numbers: "Enter name, consumption and price.",
+      tariff: "Enter your electricity price.",
     },
     menu: "Menu",
   },
@@ -279,6 +305,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .big { font-size: clamp(30px, 5vw, 42px); font-weight: 600; line-height: 1.15; margin: 10px 0 8px; letter-spacing: -.01em; }
 .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; margin: 16px 0 0; } .kv dt { margin: 0; } .kv dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .swap { display: grid; gap: 28px 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.prices { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; } .prices .facts { margin-top: 6px; }
 .note { background: color-mix(in srgb, var(--warning-color, #f2a600) 14%, transparent); border-radius: 10px; padding: 12px 14px; margin-top: 16px; }
 dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
 dialog::backdrop { background: rgba(0, 0, 0, .45); } form { padding: 22px 24px; display: grid; gap: 16px; }
@@ -406,9 +433,9 @@ class SparlupePanel extends HTMLElement {
     return { EUR: "Cent", CHF: "Rappen", GBP: "Pence" }[this._report.currency] || "Cent";
   }
 
-  _perKwh(value) {
+  _perKwh(value, digits = 0) {
     if (value === null || value === undefined) return "–";
-    return this._cents ? `${this._num(value * 100)} ${this._centUnit}` : this._money(value, 2);
+    return this._cents ? `${this._num(value * 100, digits)} ${this._centUnit}` : this._money(value, digits || 2);
   }
 
   // --- page ------------------------------------------------------------------------
@@ -440,11 +467,18 @@ class SparlupePanel extends HTMLElement {
         ${b.too_much ? `<p class="note">${t.tooMuch}</p>` : ""}
         <div class="bar"><button class="btn" data-add>${t.addDevice}</button></div>
         <details><summary>${t.how}</summary><p>${t.howBase(b.quiet_from, b.quiet_to, b.nights)}</p></details></section>
-      <div class="two">${r.value ? `<section class="card"><h2>${t.valueTitle}</h2><p class="soft">${t.valueIntro(this._cents ? this._centUnit : r.currency)}${r.has_solar ? t.valueFeed(this._perKwh(r.feed_in)) : ""}</p>
+      ${this._prices(r)}<div class="two">${r.value ? `<section class="card"><h2>${t.valueTitle}</h2><p class="soft">${t.valueIntro(this._cents ? this._centUnit : r.currency)}${r.has_solar ? t.valueFeed(this._perKwh(r.feed_in)) : ""}</p>${r.has_solar ? `<p class="gap"><b>${t.averageValue(this._perKwh(r.value.average))}</b></p>` : ""}
         ${this._bars(r.value.months)}
         ${r.has_solar && r.value.solar_days < 350 ? `<p class="soft gap">${t.valueEstimate(r.value.solar_days)}</p>` : ""}
         <details><summary>${t.how}</summary><p>${t.howValue}${probe}</p></details></section>` : ""}
       <section class="card"><h2>${t.trendTitle}</h2>${b.trend.length > 1 ? `<p class="soft">${t.trendIntro(this._num(b.year_watts))}</p>${this._trend(b.trend)}` : `<p class="soft">${t.trendWait}</p>`}</section></div>`;
+  }
+
+  _prices(r) {
+    const { t } = this;
+    return `<section class="card prices"><div><h2>${t.pricesTitle}</h2><div class="facts"><span>${t.tariff} <b>${this._perKwh(r.price, 2)}</b></span>
+      ${r.has_solar ? `<span>${t.feedIn} <b>${this._perKwh(r.feed_in, 2)}</b></span>${r.pv_kwp ? `<span>${t.solarSize} <b>${this._num(r.pv_kwp, 2)} kWp</b></span>` : ""}` : ""}</div></div>
+      <button class="btn plain" data-prices>${t.change}</button></section>`;
   }
 
   /** Devices with a share in the base load, largest first, the smallest ones together. */
@@ -553,7 +587,7 @@ class SparlupePanel extends HTMLElement {
     const { t } = this;
     const cards = r.devices.flatMap((d) => d.alternatives.map((a) => this._swapCard(r, d, a)));
     return `<section class="card"><h2>${t.swapHeading}</h2><p class="soft">${r.devices.length ? t.swapIntro : t.needDevice}</p>
-      <div class="bar">${r.devices.length ? `<button class="btn" data-compare>${t.compare}</button>` : `<button class="btn" data-add>${t.addDevice}</button>`}</div></section>${cards.join("")}`;
+      <div class="bar">${r.devices.length ? `<button class="btn" data-compare>${t.compare}</button>` : `<button class="btn" data-add>${t.addDevice}</button>`}</div></section>${cards.join("")}${this._prices(r)}`;
   }
 
   _swapCard(r, d, a) {
@@ -570,6 +604,7 @@ class SparlupePanel extends HTMLElement {
           <dt>${t.price}</dt><dd>${this._money(a.price)}</dd>
           ${a.value === null ? "" : `<dt>${t.valueSaved}</dt><dd>${this._perKwh(a.value)}</dd>`}
           ${r.has_solar && a.money > 0 ? `<dt>${t.withoutSolar}</dt><dd>${this._money(a.money_without_solar)}</dd>` : ""}</dl>
+        ${r.has_solar && a.value !== null ? `<details><summary>${t.whyTitle(this._perKwh(a.value))}</summary><p>${t.why(this._perKwh(r.price, 2), this._perKwh(r.feed_in, 2), this._perKwh(a.value))}</p></details>` : ""}
         ${["rough", "usable"].includes(d.quality) ? `<p class="soft gap">${t.stillRough}</p>` : d.kind === "cooling" && d.quality === "good" ? `<p class="soft gap">${t.summerHint}</p>` : ""}${edit}</div>
       ${a.verdict === "no_saving" ? "" : `<div><p class="soft">${t.curve(esc(this._symbol))}</p>${this._curve(a)}</div>`}</div></section>`;
   }
@@ -613,6 +648,7 @@ class SparlupePanel extends HTMLElement {
       this._editOption(device, id);
     } else if ("compare" in el.dataset) this._editOption();
     else if ("add" in el.dataset) this._editDevice();
+    else if ("prices" in el.dataset) this._editPrices();
     else if ("moved" in el.dataset) {
       const open = this._report.devices.flatMap((d) => d.sources).filter((s) => s.start && !s.end).sort((a, b) => b.start - a.start)[0];
       this._editDevice(null, { statistic_id: open.statistic_id, start: Date.now() / 1000 });
@@ -748,6 +784,26 @@ class SparlupePanel extends HTMLElement {
     list();
     history();
     update();
+  }
+
+  _editPrices() {
+    const { t } = this;
+    const r = this._report;
+    const factor = this._cents ? 100 : 1;
+    const unit = this._cents ? this._centUnit : esc(r.currency);
+    const shown = (value) => (value === null || value === undefined ? "" : Number((value * factor).toFixed(4)));
+    const field = (name, label, value, hint = "") => `<label><span>${label}</span><input name="${name}" type="number" min="0" step="any" inputmode="decimal" value="${value}">${hint && `<small>${hint}</small>`}</label>`;
+    this._open(`<form novalidate><h2>${t.pricesTitle}</h2>${field("price", t.tariffIn(unit), shown(r.price))}
+      ${r.has_solar ? field("feed", t.feedInIn(unit), shown(r.feed_in)) + field("kwp", t.solarSizeIn, r.pv_kwp ?? "", t.solarSizeHint) : ""}
+      <p class="err" role="alert"></p>
+      <div class="end"><button type="button" class="btn plain" data-cancel>${t.cancel}</button><button class="btn">${t.save}</button></div></form>`,
+    async (f) => {
+      const { price, feed, kwp } = f.elements;
+      if (!(Number(price.value) > 0)) throw { code: "tariff" };
+      const data = { price: Number(price.value) / factor };
+      if (feed) Object.assign(data, { feed_in: Number(feed.value) / factor, pv_kwp: Number(kwp.value) || null });
+      return this._hass.callWS({ type: "sparlupe/save_prices", ...data });
+    });
   }
 
   _editOption(deviceId = null, optionId = null) {
